@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Récap financier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: graphics desk of a markets newsroom, calm and exact.
+   IDEA: the trading-floor ticker board — a dark band of the day's verdict above clean white panels.
+   PICTURE: the "En bref" board with 4 key figures, then world markets as bars.
+   COLOUR and TYPE: oxford blue band, white panels, magenta accent; Red Hat Display + Text.
+   LAYOUT: band with verdict and key figures, small multiples of panels, news last. Free sources only. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#ffffff,#0f1a3a);--ink:light-dark(#0b1f4b,#e8ecf6);--soft:light-dark(#5a6684,#9aa6c4);--line:light-dark(#dde3ef,#1f2b4f);--band:#0b1f4b;--acc:#e0115f;--up:light-dark(#0f8a4f,#3ed08a);--down:light-dark(#c62839,#ff6b7a)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Red Hat Display",system-ui,sans-serif}
+.band{background:var(--band);color:#fff;padding:clamp(22px,4vw,44px) max(5vw,16px) clamp(26px,4vw,48px)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;text-wrap:balance;max-width:24ch}
+.live{font-size:13px;color:#b9c4e4;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:#3ed08a;animation:p 2s infinite}
+.dot.ko{background:#ff6b7a;animation:none}.dot.pause{background:#9aa6c4;animation:none}
+@keyframes p{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.kpi{background:rgba(255,255,255,.07);border-radius:10px;padding:14px 16px}
+.kpi .l{font-size:13px;color:#b9c4e4}.kpi .big{font-size:clamp(22px,3vw,32px);font-weight:700;line-height:1.1;white-space:nowrap}
+.kpi .v{font-weight:600;white-space:nowrap}.kpi:first-child .big{color:#ff8fb8}
+.bref{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:6px;max-width:980px}
+.bref li{padding-left:16px;position:relative;color:#e4e9f7}
+.bref li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:#9aa6c4}
+.bref li.bon::before{background:#3ed08a}.bref li.mal::before{background:#ff6b7a}
+.wrap{padding:22px max(5vw,16px) 40px;max-width:1340px;margin:0 auto;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;grid-column:span 4}
+.w8{grid-column:span 8}.w12{grid-column:span 12}
+@media(max-width:1000px){.card,.w8{grid-column:span 12}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+h2{font-size:18px;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+h2 small{font:400 13px "Red Hat Text",sans-serif;color:var(--soft)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:7px 2px;border-bottom:1px solid var(--line)}tr:last-child td{border:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td small{display:block;color:var(--soft);font-size:13px}
+td svg{display:block;width:64px;height:22px}
+.up{color:var(--up)}.down{color:var(--down)}
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:14px}
+.track{position:relative;height:12px;background:var(--line);border-radius:6px}
+.track i{position:absolute;top:0;bottom:0;border-radius:6px}
+.track::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--soft)}
+.news{list-style:none;margin:0;padding:0}
+.news li{padding:11px 0;border-bottom:1px solid var(--line)}.news li:last-child{border:0}
+.news a{color:var(--ink);font-weight:600;text-decoration:none}.news a:hover{text-decoration:underline}
+.news p{margin:4px 0 0;color:var(--soft);font-size:14px}
+.meta{font-size:13px;color:var(--soft)}.empty{color:var(--soft);font-size:14px}.err{color:var(--down);font-size:14px}
+.peur{display:flex;align-items:center;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.peur b{font:700 30px "Red Hat Display",sans-serif}
+.jauge{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#c62839,#e8a33d,#3ed08a);position:relative}
+.jauge i{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--ink);transform:translateX(-2px)}
+button{font:600 14px "Red Hat Text",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.acc{background:var(--acc);color:#fff;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.cle{display:grid;gap:10px}.cle ol{margin:0;padding-left:20px}
+.cle a,.foot a{color:var(--acc)}
+.ligne{display:flex;gap:8px;flex-wrap:wrap}
+input{font:16px "Red Hat Text",sans-serif;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 14em}
+.foot{grid-column:span 12;font-size:13px;color:var(--soft);display:grid;gap:8px}
+@media(max-width:600px){.bar{grid-template-columns:7.5em minmax(0,1fr) 4.2em}table{font-size:14px}td svg{width:48px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <h1 id="titre">Récap financier</h1>
+    <div class="live"><span class="dot" id="dot"></span><span id="etat">chargement…</span></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <ul class="bref" id="bref"><li>Chargement des marchés…</li></ul>
+</header>
+
+<main class="wrap">
+  <section class="card w12 cle" id="cle-box" hidden>
+    <h2>Activer les actions, indices et actualités <small>gratuit, 2 minutes</small></h2>
+    <ol>
+      <li>Crée un compte gratuit sur <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io/register</a>.</li>
+      <li>Sur ton tableau de bord Finnhub, copie ta <strong>API key</strong>.</li>
+      <li>Colle-la ici. Elle reste dans ce navigateur uniquement.</li>
+    </ol>
+    <form class="ligne" id="cle-form"><input id="cle-in" placeholder="Ta clé Finnhub" autocomplete="off" aria-label="Clé Finnhub"><button class="acc" type="submit">Enregistrer</button></form>
+    <p class="meta">Sans clé, la crypto, les devises et l'indice de la peur crypto fonctionnent déjà.</p>
+  </section>
+
+  <section class="card w8"><h2>Bourses du monde <small id="indices-h">variation du jour, via ETF cotés à New York</small></h2><div class="bars" id="indices"></div></section>
+  <section class="card"><h2>Crypto <small>24 h · courbe 7 jours</small></h2><table id="crypto"></table><div id="peur"></div></section>
+
+  <section class="card"><h2>Grandes actions <small>tri : plus gros mouvement</small></h2><table id="actions"></table></section>
+  <section class="card"><h2>Matières premières <small>via ETF</small></h2><table id="matieres"></table></section>
+  <section class="card"><h2>Devises <small id="fx-h">taux BCE</small></h2><table id="devises"></table></section>
+
+  <section class="card w8"><h2>Actualités marchés <small>en anglais · Finnhub</small></h2><ul class="news" id="actus"><li class="empty">Chargement…</li></ul></section>
+  <section class="card"><h2>Secteurs US <small>jour</small></h2><div class="bars" id="secteurs"></div></section>
+
+  <div class="foot">
+    <p>Sources gratuites : CoinGecko (crypto), Frankfurter / Banque centrale européenne (devises, une fois par jour ouvré), alternative.me (indice de la peur crypto), Finnhub (actions, ETF, actualités).
+      Les bourses étrangères et les matières premières sont suivies via des ETF cotés à New York : ils ne bougent que pendant la séance américaine (15 h 30 – 22 h, heure de Paris) et suivent l'indice de près, sans être l'indice lui-même.
+      Crypto toutes les 2 min, actions toutes les 5 min pendant la séance US, rien quand la page est cachée. Informations brutes, pas un conseil d'investissement.</p>
+    <div class="ligne"><button id="maj" type="button">Mettre à jour maintenant</button><button id="reglages" type="button">Réglages</button></div>
+    <form class="ligne" id="reg-form" hidden>
+      <input id="reg-actions" aria-label="Mes actions" placeholder="Tickers US séparés par des virgules">
+      <input id="reg-cle" aria-label="Clé Finnhub" placeholder="Clé Finnhub" autocomplete="off">
+      <button class="acc" type="submit">Enregistrer</button>
+    </form>
+  </div>
+</main>
+
+<script>
+{
+const ACTIONS_DEF = ["NVDA","AAPL","MSFT","AMZN","GOOGL","META","TSLA","AVGO","JPM","COIN"];
+const NOMS = {NVDA:"Nvidia",AAPL:"Apple",MSFT:"Microsoft",AMZN:"Amazon",GOOGL:"Alphabet",META:"Meta",TSLA:"Tesla",AVGO:"Broadcom",JPM:"JPMorgan",COIN:"Coinbase",NFLX:"Netflix",AMD:"AMD",INTC:"Intel",PLTR:"Palantir",V:"Visa",MA:"Mastercard",BRK_B:"Berkshire",DIS:"Disney",KO:"Coca-Cola",MSTR:"Strategy"};
+const INDICES = [["SPY","S&P 500"],["QQQ","Nasdaq 100"],["DIA","Dow Jones"],["IWM","Russell 2000"],["EWQ","France"],["EWG","Allemagne"],["FEZ","Euro Stoxx 50"],["EWU","Royaume-Uni"],["EWJ","Japon"],["EWH","Hong Kong"]];
+const MATIERES = [["GLD","Or"],["SLV","Argent"],["USO","Pétrole WTI"],["BNO","Pétrole Brent"],["UNG","Gaz naturel"],["CPER","Cuivre"]];
+const SECTEURS = [["XLK","Technologie"],["XLV","Santé"],["XLF","Finance"],["XLY","Conso. non essentielle"],["XLC","Communication"],["XLI","Industrie"],["XLP","Conso. de base"],["XLE","Énergie"],["XLU","Services publics"],["XLRE","Immobilier"],["XLB","Matériaux"]];
+const CRYPTOS = [["bitcoin","Bitcoin","BTC"],["ethereum","Ethereum","ETH"],["solana","Solana","SOL"],["binancecoin","BNB","BNB"],["ripple","XRP","XRP"],["dogecoin","Dogecoin","DOGE"]];
+const DEVISES = [["USD","1 € en dollars"],["GBP","1 € en livres"],["CHF","1 € en francs suisses"],["JPY","1 € en yens"]];
+const MIN = 60000;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fr = (x, d = 2) => x == null || isNaN(x) ? "–" : Number(x).toLocaleString("fr-FR", {minimumFractionDigits: d, maximumFractionDigits: d});
+const pct = (x) => x == null || isNaN(x) ? '<span class="meta">–</span>' : `<span class="${x >= 0 ? "up" : "down"}">${x >= 0 ? "+" : ""}${fr(x)} %</span>`;
+const prix = (x) => x == null ? "–" : fr(x, x >= 1000 ? 0 : x >= 10 ? 2 : 4);
+const sgn = (x) => `${x >= 0 ? "+" : ""}${fr(x, Math.abs(x) < 1 ? 2 : 1)} %`;
+const lire = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+let cle = lire("rf-cle", "");
+let mesActions = lire("rf-actions", ACTIONS_DEF);
+// État, repris du cache pour afficher tout de suite les derniers chiffres connus
+const st = lire("rf-cache", {q: {}, crypto: null, fx: null, peur: null, actus: null, maj: {}});
+st.q ||= {}; st.maj ||= {};
+const err = {};
+
+// ---------- Finnhub : file d'attente à 1 appel / 1,1 s (limite gratuite : 60 / min) ----------
+const file = []; let fileActive = false;
+function fh(chemin) {
+  return new Promise((ok, ko) => { file.push({chemin, ok, ko}); if (!fileActive) deroule(); });
+}
+async function deroule() {
+  fileActive = true;
+  while (file.length) {
+    const {chemin, ok, ko} = file.shift();
+    try {
+      const r = await fetch(`https://finnhub.io/api/v1/${chemin}${chemin.includes("?") ? "&" : "?"}token=${encodeURIComponent(cle)}`);
+      if (r.status === 401 || r.status === 403) throw Object.assign(new Error("cle"), {cle: true});
+      if (r.status === 429) { file.unshift({chemin, ok, ko}); await pause(20000); continue; }
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      ok(await r.json());
+    } catch (e) { ko(e); }
+    await pause(1100);
+  }
+  fileActive = false;
+}
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function seanceUS() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23"}).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  const m = +p.hour * 60 + +p.minute;
+  return !["Sat", "Sun"].includes(p.weekday) && m >= 9 * 60 + 25 && m <= 16 * 60 + 10;
+}
+
+async function chargerCotes(force) {
+  if (!cle) return;
+  if (!force && !seanceUS() && Object.keys(st.q).length) return; // marché fermé : les derniers chiffres suffisent
+  const tous = [...new Set([...INDICES, ...MATIERES, ...SECTEURS].map(([s]) => s).concat(mesActions))];
+  let echecs = 0;
+  await Promise.all(tous.map((s) => fh("quote?symbol=" + encodeURIComponent(s)).then((q) => {
+    if (q && q.c) { st.q[s] = {c: q.c, dp: q.dp, pc: q.pc, t: q.t}; rendreCotes(); }
+  }).catch((e) => { echecs++; if (e.cle) err.fh = "Clé Finnhub refusée : vérifie-la dans Réglages."; })));
+  if (!err.fh || !err.fh.startsWith("Clé")) err.fh = echecs === tous.length ? "Finnhub ne répond pas, nouvel essai plus tard." : null;
+  st.maj.cotes = Date.now(); sauver(); rendreTout();
+}
+
+async function chargerActus() {
+  if (!cle) return;
+  try { st.actus = (await fh("news?category=general")).slice(0, 12); st.maj.actus = Date.now(); sauver(); rendreActus(); rendreBref(); }
+  catch (e) { if (e.cle) err.fh = "Clé Finnhub refusée : vérifie-la dans Réglages."; }
+}
+
+// ---------- CoinGecko ----------
+async function chargerCrypto() {
+  try {
+    const ids = CRYPTOS.map((c) => c[0]).join(",");
+    const r = await fetch(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${ids}&sparkline=true&price_change_percentage=24h`);
+    if (!r.ok) throw new Error(r.status);
+    const l = await r.json();
+    st.crypto = Object.fromEntries(l.map((c) => [c.id, {p: c.current_price, v: c.price_change_percentage_24h, s: (c.sparkline_in_7d?.price || []).filter((_, i, a) => i % 4 === 0 || i === a.length - 1)}]));
+    st.maj.crypto = Date.now(); err.cg = null; sauver();
+  } catch { err.cg = "CoinGecko ne répond pas (limite gratuite atteinte ?), nouvel essai dans 2 min."; }
+  rendreCrypto(); rendreBref();
+}
+
+async function chargerPeur() {
+  try {
+    const r = await fetch("https://api.alternative.me/fng/?limit=2");
+    const d = (await r.json()).data;
+    st.peur = {v: +d[0].value, hier: d[1] ? +d[1].value : null}; sauver();
+  } catch {}
+  rendreCrypto();
+}
+
+// ---------- Frankfurter (BCE) ----------
+async function chargerFx() {
+  const debut = new Date(Date.now() - 10 * 24 * 60 * MIN); // 10 jours pour être sûr d'avoir 2 jours ouvrés
+  const j = `${debut.getFullYear()}-${String(debut.getMonth() + 1).padStart(2, "0")}-${String(debut.getDate()).padStart(2, "0")}`;
+  const syms = DEVISES.map((d) => d[0]).join(",");
+  for (const hote of ["https://api.frankfurter.dev/v1/", "https://api.frankfurter.app/"]) {
+    try {
+      const r = await fetch(`${hote}${j}..?base=EUR&symbols=${syms}`);
+      if (!r.ok) continue;
+      const jours = Object.entries((await r.json()).rates).sort(([a], [b]) => a.localeCompare(b));
+      if (jours.length < 2) continue;
+      const [dj, aj] = jours[jours.length - 1], [, hier] = jours[jours.length - 2];
+      st.fx = {date: dj, r: Object.fromEntries(DEVISES.map(([s]) => [s, {p: aj[s], v: (aj[s] / hier[s] - 1) * 100}]))};
+      err.fx = null; sauver(); break;
+    } catch { err.fx = "Taux de change indisponibles pour l'instant."; }
+  }
+  rendreFx();
+}
+
+// ---------- Rendu ----------
+function barres(id, rows) {
+  const max = Math.max(1, ...rows.map((r) => Math.abs(r.v ?? 0)));
+  $(id).innerHTML = rows.length ? rows.map((r) => {
+    const w = Math.abs(r.v) / max * 50, g = r.v >= 0 ? 50 : 50 - w;
+    return `<div class="bar"><span>${esc(r.l)}</span><span class="track"><i style="left:${g}%;width:${w}%;background:${r.v >= 0 ? "var(--up)" : "var(--down)"}"></i></span><span style="text-align:right">${pct(r.v)}</span></div>`;
+  }).join("") : `<p class="empty">${cle ? "En attente des cours…" : "Ajoute ta clé Finnhub gratuite pour voir cette partie."}</p>`;
+}
+function tableau(id, rows, vide) {
+  $(id).innerHTML = rows.length ? rows.map((r) => `<tr><td>${esc(r.l)}${r.s ? `<small>${esc(r.s)}</small>` : ""}</td>${r.g != null ? `<td>${r.g}</td>` : ""}<td class="n">${r.p}</td><td class="n">${r.v}</td></tr>`).join("")
+    : `<tr><td class="empty">${vide || (cle ? "En attente des cours…" : "Ajoute ta clé Finnhub gratuite pour voir cette partie.")}</td></tr>`;
+}
+const Q = (s) => st.q[s];
+
+function rendreCotes() {
+  barres("indices", INDICES.filter(([s]) => Q(s)).map(([s, l]) => ({l, v: Q(s).dp})));
+  barres("secteurs", SECTEURS.filter(([s]) => Q(s)).map(([s, l]) => ({l, v: Q(s).dp})).sort((a, b) => b.v - a.v));
+  tableau("matieres", MATIERES.filter(([s]) => Q(s)).map(([s, l]) => ({l, s: "ETF " + s, p: prix(Q(s).c) + " $", v: pct(Q(s).dp)})));
+  tableau("actions", mesActions.filter((s) => Q(s)).map((s) => ({l: NOMS[s.replace(".", "_")] || s, s: s, p: prix(Q(s).c) + " $", v: pct(Q(s).dp), a: Math.abs(Q(s).dp || 0)})).sort((a, b) => b.a - a.a));
+}
+
+function courbe(pts) {
+  if (!pts || pts.length < 2) return "";
+  const mn = Math.min(...pts), mx = Math.max(...pts), k = mx - mn || 1;
+  const d = pts.map((p, i) => `${(i / (pts.length - 1) * 64).toFixed(1)},${(20 - (p - mn) / k * 18).toFixed(1)}`).join(" ");
+  return `<svg viewBox="0 0 64 22" aria-hidden="true"><polyline points="${d}" fill="none" stroke="${pts[pts.length - 1] >= pts[0] ? "var(--up)" : "var(--down)"}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+
+function rendreCrypto() {
+  const c = st.crypto || {};
+  tableau("crypto", CRYPTOS.filter(([id]) => c[id]).map(([id, l, s]) => ({l, s, g: courbe(c[id].s), p: prix(c[id].p) + " $", v: pct(c[id].v)})), err.cg || "Chargement…");
+  if (st.peur) {
+    const v = st.peur.v, nom = v < 25 ? "Peur extrême" : v < 45 ? "Peur" : v <= 55 ? "Neutre" : v <= 75 ? "Avidité" : "Avidité extrême";
+    $("peur").innerHTML = `<div class="peur"><b>${esc(v)}</b><div style="flex:1"><div class="meta">Indice peur / avidité crypto : <strong>${esc(nom)}</strong>${st.peur.hier != null ? ` (hier ${esc(st.peur.hier)})` : ""}</div><div class="jauge"><i style="left:${Math.min(100, Math.max(0, v))}%"></i></div></div></div>`;
+  }
+}
+
+function rendreFx() {
+  if (!st.fx) { tableau("devises", [], err.fx || "Chargement…"); return; }
+  const r = st.fx.r;
+  const lignes = DEVISES.filter(([s]) => r[s]).map(([s, l]) => ({l, s: "EUR/" + s, p: fr(r[s].p, s === "JPY" ? 2 : 4), v: pct(r[s].v)}));
+  if (r.USD && r.JPY) lignes.push({l: "1 $ en yens", s: "USD/JPY", p: fr(r.JPY.p / r.USD.p, 2), v: pct(((1 + r.JPY.v / 100) / (1 + r.USD.v / 100) - 1) * 100)});
+  tableau("devises", lignes);
+  $("fx-h").textContent = "taux BCE du " + new Date(st.fx.date + "T12:00:00").toLocaleDateString("fr-FR", {day: "numeric", month: "long"});
+}
+
+function rendreActus() {
+  const l = st.actus || [];
+  $("actus").innerHTML = l.length ? l.map((n) => {
+    const url = /^https:\/\//.test(n.url || "") ? n.url : null, t = esc(n.headline);
+    const resume = esc(String(n.summary || "").replace(/\s+/g, " ").slice(0, 220));
+    const h = new Date(n.datetime * 1000).toLocaleString("fr-FR", {weekday: "short", hour: "2-digit", minute: "2-digit"});
+    return `<li>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${t}</a>` : `<strong>${t}</strong>`}${resume && resume !== t ? `<p>${resume}${n.summary.length > 220 ? "…" : ""}</p>` : ""}<div class="meta">${esc(h)} · ${esc(n.source)}</div></li>`;
+  }).join("") : `<li class="empty">${cle ? "Chargement…" : "Ajoute ta clé Finnhub gratuite pour voir les actualités."}</li>`;
+}
+
+function rendreBref() {
+  const k = [], L = [];
+  const spx = Q("SPY"), ndx = Q("QQQ"), fra = Q("EWQ"), or = Q("GLD"), wti = Q("USO"), btc = st.crypto?.bitcoin;
+  if (spx) k.push(["S&P 500 (SPY)", prix(spx.c) + " $", spx.dp]);
+  if (fra) k.push(["Bourse de Paris (EWQ)", prix(fra.c) + " $", fra.dp]);
+  if (btc) k.push(["Bitcoin", fr(btc.p, 0) + " $", btc.v]);
+  if (or) k.push(["Or (GLD)", prix(or.c) + " $", or.dp]);
+  else if (st.crypto?.ethereum) k.push(["Ethereum", fr(st.crypto.ethereum.p, 0) + " $", st.crypto.ethereum.v]);
+  k.sort((a, b) => Math.abs(b[2] ?? 0) - Math.abs(a[2] ?? 0));
+  $("kpis").innerHTML = k.map(([l, p, v]) => `<div class="kpi"><div class="l">${esc(l)}</div><div class="big">${esc(sgn(v ?? 0))}</div><div class="v">${esc(p)}</div></div>`).join("");
+
+  if (spx) { const ton = spx.dp > .3 ? "hausse" : spx.dp < -.3 ? "baisse" : "stable";
+    L.push([ton === "hausse" ? "bon" : ton === "baisse" ? "mal" : "", `Wall Street ${ton === "stable" ? "est stable" : "est en " + ton} : S&P 500 ${sgn(spx.dp)}${ndx ? `, Nasdaq ${sgn(ndx.dp)}` : ""}.`]);
+    $("titre").textContent = ton === "hausse" ? "Les marchés montent aujourd'hui" : ton === "baisse" ? "Les marchés baissent aujourd'hui" : "Marchés hésitants aujourd'hui";
+  } else if (btc) $("titre").textContent = btc.v > 1 ? "La crypto monte aujourd'hui" : btc.v < -1 ? "La crypto baisse aujourd'hui" : "Crypto calme aujourd'hui";
+  if (fra) L.push([fra.dp > .3 ? "bon" : fra.dp < -.3 ? "mal" : "", `Actions françaises (ETF EWQ) : ${sgn(fra.dp)}.`]);
+  if (btc) { const pire = CRYPTOS.slice(1).map(([id, n]) => ({n, v: st.crypto[id]?.v})).filter((x) => x.v != null).sort((a, b) => a.v - b.v)[0];
+    L.push([btc.v > 1 ? "bon" : btc.v < -1 ? "mal" : "", `Crypto : Bitcoin ${sgn(btc.v)} sur 24 h (${fr(btc.p, 0)} $)${pire && pire.v < -3 ? `, ${pire.n} ${sgn(pire.v)}` : ""}.`]); }
+  if (st.peur) L.push([st.peur.v < 25 ? "mal" : st.peur.v > 75 ? "bon" : "", `Indice peur / avidité crypto : ${st.peur.v} sur 100.`]);
+  const gros = mesActions.filter((s) => Q(s) && Math.abs(Q(s).dp) >= 2).sort((a, b) => Math.abs(Q(b).dp) - Math.abs(Q(a).dp));
+  if (gros.length) L.push(["", "Actions qui bougent fort : " + gros.slice(0, 4).map((s) => `${NOMS[s] || s} ${sgn(Q(s).dp)}`).join(", ") + "."]);
+  if (or && Math.abs(or.dp) >= 1.5) L.push(["", `L'or ${or.dp > 0 ? "monte" : "baisse"} : ${sgn(or.dp)}.`]);
+  if (wti && Math.abs(wti.dp) >= 1.5) L.push(["", `Le pétrole ${wti.dp > 0 ? "monte" : "baisse"} : ${sgn(wti.dp)}.`]);
+  if (st.fx?.r.USD) L.push(["", `1 € = ${fr(st.fx.r.USD.p, 4)} $ (${sgn(st.fx.r.USD.v)}).`]);
+  const a = st.actus?.[0]; if (a) L.push(["", `Dernière actu : « ${String(a.headline).slice(0, 120)} »`]);
+  if (!cle) L.push(["", "Actions, indices et actualités : ajoute ta clé Finnhub gratuite ci-dessous."]);
+  $("bref").innerHTML = L.length ? L.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join("") : "<li>En attente des données…</li>";
+}
+
+function etat() {
+  const e = Object.values(err).filter(Boolean);
+  const cach = document.hidden;
+  $("dot").className = "dot" + (e.length && !st.crypto ? " ko" : cach ? " pause" : "");
+  const h = (t) => t ? new Date(t).toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"}) : null;
+  const bits = [];
+  if (st.maj.crypto) bits.push("crypto " + h(st.maj.crypto));
+  if (st.maj.cotes) bits.push("bourse " + h(st.maj.cotes) + (cle && !seanceUS() ? " (séance US fermée)" : ""));
+  $("etat").textContent = e.length ? e[0] : bits.length ? "mis à jour : " + bits.join(" · ") : "chargement…";
+}
+
+function rendreTout() { rendreCotes(); rendreCrypto(); rendreFx(); rendreActus(); rendreBref(); $("cle-box").hidden = !!cle; etat(); }
+function sauver() { ecrire("rf-cache", st); etat(); }
+
+// ---------- Minuteries : tout s'arrête quand la page est cachée ----------
+const taches = [
+  [chargerCrypto, 2 * MIN], [chargerPeur, 60 * MIN], [chargerFx, 30 * MIN],
+  [() => chargerCotes(false), 5 * MIN], [chargerActus, 15 * MIN],
+];
+const dernier = new Map();
+function tic(force) {
+  if (document.hidden && !force) { etat(); return; }
+  for (const [f, periode] of taches) {
+    if (force || !dernier.has(f) || Date.now() - dernier.get(f) >= periode) { dernier.set(f, Date.now()); f(); }
+  }
+}
+document.addEventListener("visibilitychange", () => { etat(); if (!document.hidden) tic(false); });
+setInterval(() => tic(false), 30000);
+
+$("maj").onclick = async () => {
+  $("maj").disabled = true; dernier.clear();
+  await Promise.all([chargerCrypto(), chargerFx(), chargerPeur(), chargerCotes(true), chargerActus()]);
+  $("maj").disabled = false;
+};
+function enregistrerCle(v) {
+  cle = String(v || "").trim(); ecrire("rf-cle", cle); err.fh = null;
+  rendreTout(); if (cle) { chargerCotes(true); chargerActus(); }
+}
+$("cle-form").onsubmit = (e) => { e.preventDefault(); enregistrerCle($("cle-in").value); };
+$("reglages").onclick = () => {
+  const f = $("reg-form"); f.hidden = !f.hidden;
+  $("reg-actions").value = mesActions.join(", "); $("reg-cle").value = cle;
+};
+$("reg-form").onsubmit = (e) => {
+  e.preventDefault();
+  const l = $("reg-actions").value.toUpperCase().split(/[\s,;]+/).filter((s) => /^[A-Z0-9.\-]{1,10}$/.test(s));
+  mesActions = l.length ? [...new Set(l)].slice(0, 20) : ACTIONS_DEF; ecrire("rf-actions", mesActions);
+  $("reg-form").hidden = true; enregistrerCle($("reg-cle").value);
+};
+
+rendreTout();
+tic(true);
+}
+</script>
+</body>
+</html>
